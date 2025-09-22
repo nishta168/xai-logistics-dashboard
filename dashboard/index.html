@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Delivery XAI Dashboard</title>
+
+  <!-- Bootstrap CSS -->
+  <link
+    href="vendor/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- SurveyJS CSS -->
+  <link
+    href="https://unpkg.com/survey-core@1.9.125/defaultV2.min.css"
+    rel="stylesheet"
+  />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+
+  <script src="/vendor/plotly.min.js"></script>
+  <script src="/vendor/survey.core.min.js"></script>
+  <script src="/vendor/survey.i18n.min.js"></script>
+  <script src="/vendor/survey-js-ui.min.js"></script>
+  <script src="/vendor/bootstrap.bundle.min.js"></script>
+  <script src="/assets/js/app.js"></script>
+
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <span class="navbar-brand">Delivery XAI Dashboard</span>
+    <span class="navbar-text small ms-auto" id="modelMeta">loading model…</span>
+  </div>
+</nav>
+
+<div class="container-fluid my-3">
+  <div class="row g-3">
+    <!-- LEFT: Input Form -->
+    <div class="col-12 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <div>Trip conditions setup</div>
+          <div class="text-muted small mt-1">Describe the delivery so we can estimate the time required and explain the drivers.</div>
+        </div>
+        <div class="card-body">
+          <form id="predictForm" class="vstack gap-3">
+
+            <div>
+              <label class="form-label">Distance (km)</label>
+              <input type="number" step="0.1" min="0" class="form-control" id="distance_km" value="12.5" data-bs-toggle="tooltip" title="Distance = planned route length in km.">
+            </div>
+
+            <div>
+              <label class="form-label">Traffic level</label>
+              <input type="range" min="0" max="1" step="0.01" class="form-range" id="traffic_index" value="0.6">
+              <div class="d-flex justify-content-between text-muted small"><span>Low (0.0)</span><span>High (1.0)</span></div>
+              
+              <div class="text-muted small"><span id="traffic_index_val">0.60</span></div>
+            </div>
+
+            <div>
+              <label class="form-label">Weather</label>
+              <select id="weather_severity" class="form-select">
+                <option value="0">Clear</option>
+                <option value="1">Light</option>
+                <option value="2" selected>Moderate</option>
+                <option value="3">Severe</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label">Pickup hour (0–23)</label>
+              <input type="number" min="0" max="23" step="1" class="form-control" id="pickup_hour" value="17">
+            </div>
+
+            <div>
+              <label class="form-label">Weekday</label>
+              <select id="weekday" class="form-select">
+                <option value="0">Sun</option>
+                <option value="1">Mon</option>
+                <option value="2" selected>Tue</option>
+                <option value="3">Wed</option>
+                <option value="4">Thu</option>
+                <option value="5">Fri</option>
+                <option value="6">Sat</option>
+              </select>
+            </div>
+
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="is_holiday">
+              <label class="form-check-label" for="is_holiday">Is this a public holiday?</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-2" id="btnPredict">
+              Predict time & explain
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mt-3">
+        <div class="card-header">History (latest first)</div>
+        <div class="card-body">
+          <table class="table table-sm align-middle" id="historyTable">
+            <thead>
+              <tr>
+                <th scope="col">Time</th>
+                <th scope="col">Pred (min)</th>
+                <th scope="col">distance</th>
+                <th scope="col">traffic</th>
+                <th scope="col">weather</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="text-muted small">Click a row to re-plot explanation.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <div>
+            <div>Estimated delivery time</div>
+            <div class="text-muted small mt-1">Based on your input values</div>
+          </div>
+          <span class="badge bg-secondary" id="predictionUnit">minutes</span>
+        </div>
+        <div class="card-body">
+          <div class="display-5" id="predictionValue">—</div>
+          <div id="spinner" class="text-muted small d-none">Running…</div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mt-3">
+        <div class="card-header">
+          <div>Key factors for this delivery</div>
+          <div class="text-muted small mt-1">How each factor pushed the time up or down</div>
+        </div>
+        <div class="card-body">
+          <div id="localChart" style="height:360px;"></div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mt-3">
+        <div class="card-header">
+          <div>Top factors influencing all predictions</div>
+          <div class="text-muted small mt-1">On average, which factors matter most</div>
+        </div>
+        <div class="card-body">
+          <div id="globalChart" style="height:360px;"></div>
+        </div>
+      </div>
+      
+      <div>
+        <button 
+            type="button" 
+            class="btn btn-secondary mt-3 d-none" 
+            id="btnFeedback">
+            Give Feedback
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Survey Modal -->
+<div class="modal fade" id="surveyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Quick feedback</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="surveyContainer"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>

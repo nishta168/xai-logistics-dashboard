@@ -1,0 +1,18 @@
+[
+  "distance_km",
+  "traffic_index",
+  "pickup_hour",
+  "weekday_0",
+  "weekday_1",
+  "weekday_2",
+  "weekday_3",
+  "weekday_4",
+  "weekday_5",
+  "weekday_6",
+  "is_holiday_0",
+  "is_holiday_1",
+  "weather_severity_0",
+  "weather_severity_1",
+  "weather_severity_2",
+  "weather_severity_3"
+]

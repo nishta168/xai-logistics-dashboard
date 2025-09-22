@@ -1,0 +1,66 @@
+[
+  {
+    "feature": "distance_km",
+    "mean_abs_shap": 14.87184400478152
+  },
+  {
+    "feature": "traffic_index",
+    "mean_abs_shap": 6.248031824061269
+  },
+  {
+    "feature": "weather_severity_3",
+    "mean_abs_shap": 4.4392071027385605
+  },
+  {
+    "feature": "weather_severity_0",
+    "mean_abs_shap": 4.224983501362771
+  },
+  {
+    "feature": "weather_severity_2",
+    "mean_abs_shap": 1.3022348831539958
+  },
+  {
+    "feature": "weather_severity_1",
+    "mean_abs_shap": 0.9405539070087058
+  },
+  {
+    "feature": "is_holiday_1",
+    "mean_abs_shap": 0.7856162405406636
+  },
+  {
+    "feature": "is_holiday_0",
+    "mean_abs_shap": 0.7564210094539217
+  },
+  {
+    "feature": "pickup_hour",
+    "mean_abs_shap": 0.6751347890900664
+  },
+  {
+    "feature": "weekday_5",
+    "mean_abs_shap": 0.2460864769909602
+  },
+  {
+    "feature": "weekday_0",
+    "mean_abs_shap": 0.20590753241581222
+  },
+  {
+    "feature": "weekday_4",
+    "mean_abs_shap": 0.1225091096832807
+  },
+  {
+    "feature": "weekday_3",
+    "mean_abs_shap": 0.11370185027952269
+  },
+  {
+    "feature": "weekday_2",
+    "mean_abs_shap": 0.10214155184432316
+  },
+  {
+    "feature": "weekday_1",
+    "mean_abs_shap": 0.09281731542198861
+  },
+  {
+    "feature": "weekday_6",
+    "mean_abs_shap": 0.0714763054593229
+  }
+]
