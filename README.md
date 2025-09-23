@@ -5,6 +5,7 @@ The project demonstrates integration of **ML predictions** (delivery time estima
 
 Designed as a proof-of-concept for the [NeuroXAI project](https://www.frankfurt-university.de), the system shows how to combine **ML, XAI, and user feedback collection** into a single workflow relevant for **logistics and mobility**.
 
+[Link to demo](https://github.com/nishta168/xai-logistics-dashboard/blob/main/demo.gif)
 ---
 
 ## Tech Stack  
