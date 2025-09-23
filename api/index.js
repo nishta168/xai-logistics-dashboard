@@ -42,6 +42,11 @@ async function forward(path, options = {}) {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// absolute paths
+const DASHBOARD_DIR = path.resolve(__dirname, "../dashboard");
+const VENDOR_DIR    = path.join(DASHBOARD_DIR, "vendor");
+const ASSETS_DIR    = path.join(DASHBOARD_DIR, "assets");
+
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
@@ -98,12 +103,16 @@ app.post("/api/explain", requireFeatures, async (req, res) => {
   }
 });
 
-// Serve static dashboard
-app.use("/", express.static(path.join(__dirname, "../dashboard")));
+// 1) Serve vendor & assets explicitly (no fallthrough)
+app.use("/vendor", express.static(VENDOR_DIR,    { fallthrough: false }));
+app.use("/assets", express.static(ASSETS_DIR,    { fallthrough: false }));
 
-// Catch-all: if no API route matched, serve index.html
+// 2) Serve the dashboard root
+app.use("/",       express.static(DASHBOARD_DIR, { fallthrough: true }));
+
+// 3) Catch-all for SPA routes — keep this LAST
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "../dashboard/index.html"));
+  res.sendFile(path.join(DASHBOARD_DIR, "index.html"));
 });
 
 app.listen(PORT, () => {
